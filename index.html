@@ -535,8 +535,9 @@ const tcOf=t=>{t=String(t||'').trim();if(!t)return 'b';const c=Object.values(S.c
 const teachers=()=>{const m=new Map();for(const s of Object.values(S.students))if(s.teacher&&!m.has(s.teacher))m.set(s.teacher,tcOf(s.teacher));return [...m]};
 const groupOf=sid=>students().find(x=>x.ids.includes(sid));
 /* 교재 진도: 숫자 앞에 ~ 붙이기 (~23 = 23쪽까지) */
-const pgFix=v=>{v=String(v||'').trim().replace(/^~+\s*/,'');return v?'~'+v:null};
-const pgShow=v=>String(v).startsWith('~')?String(v):'p.'+v;
+const pgCore=v=>String(v||'').trim().replace(/^~+\s*/,'').replace(/\s*p+$/i,'');
+const pgFix=v=>{const c=pgCore(v);return c?'~'+c+'p':null};
+const pgShow=v=>String(v).startsWith('~')?pgFix(v):'p.'+v;
 const recsOf=pid=>Object.values(S.records).filter(r=>r.pid===pid);
 const rec=(pid,date)=>S.records[pid+'_'+date];
 function findPlan(sid,pid){for(const s of Object.values(S.students))for(const p of s.plans||[])if(p.id===pid)return p}
@@ -1170,7 +1171,7 @@ document.addEventListener('click',e=>{
     const sv=groupOf(target);const n=doSync&&sv?syncClass(sv):0;
     toast(other?'이름·학년·반이 같은 학생과 하나로 합쳤어요':n?`저장했어요. 같은 반 ${n}명에게 새 교재를 넣었어요 (이미 있는 교재는 그대로)`:'저장했어요')}
 });
-document.addEventListener('input',e=>{if(e.target.name==='pg'){const el=e.target,v=el.value;if(v&&!v.startsWith('~')){el.value='~'+v.replace(/^~+/,'');try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){}}else if(v==='~')el.value=''}});
+document.addEventListener('input',e=>{if(e.target.name==='pg'){const el=e.target,c=pgCore(el.value);const nv=c?'~'+c+'p':'';if(el.value!==nv){el.value=nv;try{el.setSelectionRange(nv.length-1,nv.length-1)}catch(_){}}}});
 document.addEventListener('input',e=>{if(e.target.id==='f-grade'||e.target.id==='f-cls')updSync();if(e.target.name==='book'){const pl=e.target.closest('.pl');const t=pl&&document.querySelector(`[data-pt="${pl.dataset.i}"]`);if(t)t.textContent=e.target.value.trim()||'새 교재'}
   if(e.target.name==='type'){const pl=e.target.closest('.pl');const t=pl&&document.querySelector(`.ptab[data-i="${pl.dataset.i}"] .tag`);if(t){const q={type:e.target.value};t.className='tag '+tg(q);t.textContent=kind(q)}}});
 document.addEventListener('change',e=>{if(e.target.id==='f-grade'||e.target.id==='f-cls')autoFill()});
