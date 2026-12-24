@@ -534,6 +534,9 @@ const tcl=s=>s&&s.tcolor&&s.tcolor!=='b'?' tc-'+s.tcolor:'';
 const tcOf=t=>{t=String(t||'').trim();if(!t)return 'b';const c=Object.values(S.classes||{}).find(c=>String(c.teacher||'').trim()===t);return c&&c.tcolor||'b'};
 const teachers=()=>{const m=new Map();for(const s of Object.values(S.students))if(s.teacher&&!m.has(s.teacher))m.set(s.teacher,tcOf(s.teacher));return [...m]};
 const groupOf=sid=>students().find(x=>x.ids.includes(sid));
+/* 교재 진도: 숫자 앞에 ~ 붙이기 (~23 = 23쪽까지) */
+const pgFix=v=>{v=String(v||'').trim().replace(/^~+\s*/,'');return v?'~'+v:null};
+const pgShow=v=>String(v).startsWith('~')?String(v):'p.'+v;
 const recsOf=pid=>Object.values(S.records).filter(r=>r.pid===pid);
 const rec=(pid,date)=>S.records[pid+'_'+date];
 function findPlan(sid,pid){for(const s of Object.values(S.students))for(const p of s.plans||[])if(p.id===pid)return p}
@@ -650,7 +653,7 @@ let dmode=(()=>{try{return localStorage.getItem('mate-dmode')||'student'}catch(e
 let hm=today().slice(0,7),histBook=null,histGrade=null,setGrade='전체';
 const pctOf=(t,w)=>t?Math.round((t-w)/t*100):null;
 function cellOf(r,p){
-  if(isBook(p))return r.status==='absent'?`<b class="res ox x">X</b>`:`<b class="res ox">O</b>${r.page?`<span class="pgt">p.${esc(r.page)}</span>`:''}`;
+  if(isBook(p))return r.status==='absent'?`<b class="res ox x">X</b>`:`<b class="res ox">O</b>${r.page?`<span class="pgt">${esc(pgShow(r.page))}</span>`:''}`;
   if(r.status==='absent')return `<span class="chip absent">결석</span>`;
   if(r.total!=null){const w=r.wrong||0;return `<b class="res">-${esc(w)}/${esc(r.total)}</b>`}
   return r.score!=null?`<b class="res">${esc(r.score)}점</b>`:'';
@@ -695,7 +698,7 @@ function vHistory(){
     ${!p.done&&pr.pct!=null?`<div class="bar"><i style="width:${pr.pct}%"></i></div><div class="book">${pr.lap>1?pr.lap+'회독 · ':''}${pr.pct}% 완료</div>`:''}
     ${rs.length?`<div class="scroll"><table><thead><tr><th>날짜</th><th>범위</th><th>결과</th><th>정답률</th><th></th></tr></thead><tbody>
     ${rs.map(r=>{const ok=r.total!=null?pctOf(r.total,r.wrong||0):null;
-      return `<tr><td>${esc(short(r.date))}</td><td>${isBook(p)?(r.page?'p.'+esc(r.page):'—'):esc(fmtU(p,r.unit))}</td>
+      return `<tr><td>${esc(short(r.date))}</td><td>${isBook(p)?(r.page?esc(pgShow(r.page)):'—'):esc(fmtU(p,r.unit))}</td>
       <td>${isBook(p)?(r.status==='absent'?'<b class="ox x">X</b>':'<b class="ox">O</b>'):r.status==='absent'?'<span class="chip absent">결석</span>':r.total!=null?`<b>-${esc(r.wrong||0)}/${esc(r.total)}</b>`:r.score!=null?esc(r.score)+'점':''}</td>
       <td>${ok!=null?`<span class="sbar" style="width:${Math.round(ok*.6)}px"></span>${ok}%`:''}</td>
       <td><button class="link" data-a="delrec" data-id="${esc(r.id)}">삭제</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="memo">아직 기록이 없어요</div>'}</div>`;
@@ -986,7 +989,7 @@ function mark(row,status,date){
   const sid=row.dataset.sid,pid=row.dataset.pid,p=findPlan(sid,pid);if(!p)return;
   const v=n=>{const el=row.querySelector(`[name=${n}]`);return el&&el.value!==''?Number(el.value):null};
   let total=v('tot'),wrong=v('wr');
-  let page=null;if(isBook(p)){total=null;wrong=null;const pe=row.querySelector('[name=pg]');page=status==='absent'?null:(pe&&pe.value.trim())||null}
+  let page=null;if(isBook(p)){total=null;wrong=null;const pe=row.querySelector('[name=pg]');page=status==='absent'?null:pgFix(pe&&pe.value)}
   else if(status==='done'){
     if(total==null){toast(`총 ${kind(p)} 수를 입력하세요`);row.querySelector('[name=tot]').focus();return}
     if(wrong==null)wrong=0;
@@ -1028,7 +1031,7 @@ function reportHtml(g){
      <div class="rp-stats">${isBook(p)?`<div><b>${took.length}</b>기록 O</div><div><b>${rs.length-took.length}</b>결석 X</div>`:`<div><b>${took.length}</b>응시</div><div><b>${rs.length-took.length}</b>결석</div><div><b>-${W}/${T}</b>틀린 수 / 총 개수</div><div><b>${rate==null?'—':rate+'%'}</b>정답률</div>`}${p.done?'':`<div><b>${esc(fmtU(p,unitAt(p,nd)))}</b>다음 범위</div>`}${!p.done&&pr.pct!=null?`<div><b>${pr.lap>1?pr.lap+'회독 ':''}${pr.pct}%</b>진행</div>`:''}</div></div>`;
     if(rs.length){h+=`<div class="pb rp-th"><span>날짜</span><span>범위</span><span>결과</span><span>정답률</span></div>`;
       h+=rs.map(r=>{const ok=r.status!=='absent'&&r.total!=null?pctOf(r.total,r.wrong||0):null;
-        return `<div class="pb rp-tr${r.status==='absent'?' ab':''}"><span>${esc(short(r.date))}</span><span>${isBook(p)?(r.page?'p.'+esc(r.page):'—'):esc(fmtU(p,r.unit))}</span><span>${isBook(p)?(r.status==='absent'?'X':'O'):r.status==='absent'?'결석':r.total!=null?`-${esc(r.wrong||0)}/${esc(r.total)}`:r.score!=null?esc(r.score)+'점':''}</span><span>${ok!=null?`<i style="width:${Math.round(ok*.7)}px"></i>${ok}%`:''}</span></div>`}).join('')}
+        return `<div class="pb rp-tr${r.status==='absent'?' ab':''}"><span>${esc(short(r.date))}</span><span>${isBook(p)?(r.page?esc(pgShow(r.page)):'—'):esc(fmtU(p,r.unit))}</span><span>${isBook(p)?(r.status==='absent'?'X':'O'):r.status==='absent'?'결석':r.total!=null?`-${esc(r.wrong||0)}/${esc(r.total)}`:r.score!=null?esc(r.score)+'점':''}</span><span>${ok!=null?`<i style="width:${Math.round(ok*.7)}px"></i>${ok}%`:''}</span></div>`}).join('')}
     else h+=`<div class="pb rp-none">아직 기록이 없어요</div>`;
   }
   return h;
@@ -1135,7 +1138,7 @@ document.addEventListener('click',e=>{
     const q=v=>{v=String(v??'').replace(/\t/g,' ');return /[\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
     const n2=n=>String(n).padStart(2,'0');
     const unitTxt=(p,u)=>{const b=p.total?Math.min(u[1],p.total):u[1];return [p.label,b>u[0]?n2(u[0])+'/'+n2(b):n2(u[0])].filter(Boolean).join(' ')};
-    const res=(r,p)=>isBook(p)?(r.status==='absent'?'X':'O'+(r.page?' p.'+r.page:'')):r.status==='absent'?'결석':r.total!=null?`-${r.wrong||0}/${r.total}`:r.score!=null?r.score+'점':'';
+    const res=(r,p)=>isBook(p)?(r.status==='absent'?'X':'O'+(r.page?' '+pgShow(r.page):'')):r.status==='absent'?'결석':r.total!=null?`-${r.wrong||0}/${r.total}`:r.score!=null?r.score+'점':'';
     const dh=d=>{const x=pd(d);return `${x.getMonth()+1}월 ${x.getDate()}일 (${WD[x.getDay()]})`};
     const rows=[['',...dates.map(dh)]];
     for(const s of ss){const pids=new Set(s.plans.map(p=>p.id));const mine=recs.filter(r=>pids.has(r.pid)||(r.dt&&owner[r.pid].s===s));
@@ -1167,6 +1170,7 @@ document.addEventListener('click',e=>{
     const sv=groupOf(target);const n=doSync&&sv?syncClass(sv):0;
     toast(other?'이름·학년·반이 같은 학생과 하나로 합쳤어요':n?`저장했어요. 같은 반 ${n}명에게 새 교재를 넣었어요 (이미 있는 교재는 그대로)`:'저장했어요')}
 });
+document.addEventListener('input',e=>{if(e.target.name==='pg'){const el=e.target,v=el.value;if(v&&!v.startsWith('~')){el.value='~'+v.replace(/^~+/,'');try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){}}else if(v==='~')el.value=''}});
 document.addEventListener('input',e=>{if(e.target.id==='f-grade'||e.target.id==='f-cls')updSync();if(e.target.name==='book'){const pl=e.target.closest('.pl');const t=pl&&document.querySelector(`[data-pt="${pl.dataset.i}"]`);if(t)t.textContent=e.target.value.trim()||'새 교재'}
   if(e.target.name==='type'){const pl=e.target.closest('.pl');const t=pl&&document.querySelector(`.ptab[data-i="${pl.dataset.i}"] .tag`);if(t){const q={type:e.target.value};t.className='tag '+tg(q);t.textContent=kind(q)}}});
 document.addEventListener('change',e=>{if(e.target.id==='f-grade'||e.target.id==='f-cls')autoFill()});
