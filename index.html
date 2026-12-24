@@ -594,7 +594,7 @@ function vToday(){
       const bk=new Map();for(const x of list){const k=x.p.type+'|'+x.p.book.trim();if(!bk.has(k))bk.set(k,{p:x.p,xs:[]});bk.get(k).xs.push(x)}
       const order={word:0,sentence:1,book:2};
       const gs=[...bk.values()].sort((a,b)=>byBook(a.p,b.p)||(order[a.p.type]??3)-(order[b.p.type]??3));
-      h+=`<div class="list bylist" id="list">${gs.map(({p,xs})=>`<section class="sgrp bgrp"><div class="sh"><span class="tag ${tg(p)}">${kind(p)}</span><div class="bt"><b>${esc(p.book)}</b><span>${xs.length}명</span></div></div><div class="rws">${[...xs].sort((a,b)=>isAbs(a.p,cur)-isAbs(b.p,cur)).map(x=>rowHtml(x.s,x.p,cur,true)).join('')}</div></section>`).join('')}</div>`;
+      h+=`<div class="list bylist" id="list">${gs.map(({p,xs})=>`<section class="sgrp bgrp"><div class="sh"><span class="tag ${tg(p)}">${kind(p)}</span><div class="bt"><b>${esc(p.book)}</b><span>${xs.length}명</span></div></div><div class="rws">${[...xs].sort((a,b)=>isAbs(a.p,cur)-isAbs(b.p,cur)||(unitAt(a.p,cur)[0]-unitAt(b.p,cur)[0])).map(x=>rowHtml(x.s,x.p,cur,true)).join('')}</div></section>`).join('')}</div>`;
     }else
     h+=`<div class="list" id="list">${[...by.values()].sort((a,b)=>allAbs(a.ps,cur)-allAbs(b.ps,cur)).map(({s,ps})=>`<section class="sgrp${tcl(s)}"><div class="sh"><b>${esc(s.name)}</b>${meta(s)?`<span>${esc(meta(s))}</span>`:''}</div><div class="rws">${ps.map(p=>rowHtml(s,p,cur)).join('')}</div></section>`).join('')}</div>`}
   if(cur===today()){const m=missed();
