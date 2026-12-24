@@ -540,7 +540,7 @@ function findPlan(sid,pid){for(const s of Object.values(S.students))for(const p 
 const resTxt=r=>r.total!=null?`${r.total-(r.wrong||0)}/${r.total} 맞음 · 틀림 ${r.wrong||0}`:r.score!=null?`${r.score}${r.max?'/'+r.max:''}점`:'';
 // 그 날짜 시험 범위: 그날 기록이 있으면 그 범위, 없으면 직전 '통과' 기록 다음부터
 function unitAt(p,date){
-  const r=rec(p.id,date);if(r)return r.unit;
+  const r=rec(p.id,date);if(r&&r.status!=='absent')return r.unit; /* 결석 기록은 범위를 고정하지 않음: 앞 기록이 바뀌면 같이 따라감 */
   let last=null;
   for(const x of recsOf(p.id))if(x.status==='done'&&x.date<date&&x.date>=(p.base||'')&&(!last||x.date>last.date))last=x;
   const adv=Math.max(1,p.adv||p.step); // 다음 시험으로 넘어가는 칸 수 (1회 분량보다 작으면 겹쳐서 봄: 1–2 → 2–3)
@@ -992,7 +992,7 @@ function mark(row,status,date){
     if(wrong==null)wrong=0;
     if(wrong>total){toast('틀린 수가 총 개수보다 많아요');return}
   }else{total=null;wrong=null}
-  const old=rec(pid,date);let u=old?old.unit:unitAt(p,date);
+  const old=rec(pid,date);let u=old&&old.status!=='absent'?old.unit:unitAt(p,date);
   if(p.total)u=[u[0],Math.min(u[1],p.total)];
   put('records',{id:pid+'_'+date,sid,pid,date,unit:u,status,total,wrong,page,at:Date.now()});
   if(status==='absent')toast('다음 시험일에 같은 범위가 나와요');
