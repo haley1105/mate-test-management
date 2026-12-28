@@ -857,16 +857,15 @@ function dtSection(){
     <div class="rws">${ss.map(s=>{const r=dtRec(t.id,s.id);
       return `<div class="row ${r?r.status:''}${tcl(s)}" data-dt="${esc(t.id)}" data-sid="${esc(s.id)}">
        <div class="who"><i class="dot tc-${esc(s.tcolor||'b')}"></i><b class="nm2">${esc(s.name)}</b> <span class="book">${esc(meta(s))}</span></div>
-       <div class="unit">${esc(t.range||'')}<small>${r?`<span class="chip ${r.status}">${ST[r.status]}</span> ${esc(resTxt(r))}`:''}</small></div>
-       <div class="act"><input name="tot" type="number" min="0" inputmode="numeric" placeholder="총 수" aria-label="총 개수" value="${r&&r.total!=null?esc(r.total):esc(t.count??'')}">
+       <div class="unit">${esc(t.range||'')}<small></small></div>
+       <div class="act"><input name="tot" type="number" min="0" inputmode="numeric" placeholder="${esc(t.count??'총 수')}" aria-label="총 개수" value="${r&&r.total!=null?esc(r.total):''}">
         <input name="wr" type="number" min="0" inputmode="numeric" placeholder="틀림" aria-label="틀린 수" value="${r&&r.wrong!=null?esc(r.wrong):''}">
-        <button class="b-done ${r&&r.status!=='absent'?'on':''}" data-a="mk" data-st="done">기록</button>
-        <button class="b-absent ${r&&r.status==='absent'?'on':''}" data-a="mk" data-st="absent">결석</button>
-        ${r?'<button class="link" data-a="unmk">지우기</button>':''}</div></div>`}).join('')}</div></section>`}).join('')}</div>`;
+        <button class="b-done ${r&&r.status!=='absent'?'on':''}" data-a="mk" data-st="done">${r&&r.status!=='absent'?'수정':'기록'}</button>
+        ${!r?'<button class="b-absent" data-a="mk" data-st="absent">결석</button>':r.status==='absent'?'<button class="b-absent on" data-a="unmk" title="결석 기록을 지워요">결석 취소</button>':'<button class="link" data-a="unmk">지우기</button>'}</div></div>`}).join('')}</div></section>`}).join('')}</div>`;
 }
 function markDt(row,status){
   const tid=row.dataset.dt,sid=row.dataset.sid,t=S.dtests[tid];if(!t)return;
-  const v=n=>{const el=row.querySelector(`[name=${n}]`);return el&&el.value!==''?Number(el.value):null};
+  const v=n=>{const el=row.querySelector(`[name=${n}]`);if(!el)return null;if(el.value!=='')return Number(el.value);return /^\d+$/.test(el.placeholder||'')?Number(el.placeholder):null};
   let total=v('tot'),wrong=v('wr');
   if(status==='done'){if(total==null){toast('총 개수를 입력하세요');return}if(wrong==null)wrong=0;if(wrong>total){toast('틀린 수가 총 개수보다 많아요');return}}else{total=null;wrong=null}
   put('records',{id:'dt_'+tid+'_'+sid,dt:true,tid,pid:'dt:'+tid,sid,date:t.date,book:t.book,range:t.range||'',unit:[0,0],status,total,wrong,at:Date.now()});
