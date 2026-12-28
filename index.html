@@ -605,12 +605,12 @@ function unitAt(p,date){
 const isFin=(p,u)=>p.total&&u[0]>p.total;
 function fmtU(p,u){if(isFin(p,u))return '교재 완료';const b=p.total?Math.min(u[1],p.total):u[1];return `${p.label} ${b>u[0]?u[0]+'–'+b:u[0]}`}
 function testsOn(date){const w=pd(date).getDay(),out=[];
-  for(const s of students())for(const p of act(s))if((pdays(p).includes(w)&&(!p.from||date>=p.from)&&(rec(p.id,date)||(!offDay(date)&&!postponed(s.id,date)&&!isFin(p,unitAt(p,date)))))||(!pdays(p).includes(w)&&rec(p.id,date)))out.push({s,p});return out} /* 완료(done)·끝난 교재는 숨김 */
+  for(const s of students())for(const p of act(s))if((pdays(p).includes(w)&&(!p.from||date>=p.from)&&(rec(p.id,date)||(!offDay(date)&&(isBook(p)||!postponed(s.id,date))&&!isFin(p,unitAt(p,date)))))||(!pdays(p).includes(w)&&rec(p.id,date)))out.push({s,p});return out} /* 완료(done)·끝난 교재는 숨김 */
 function nextDate(p,from){if(p.from&&p.from>from)from=p.from;for(let i=0;i<90;i++){const d=addD(from,i);if(pdays(p).includes(pd(d).getDay())&&!rec(p.id,d)&&!postP(p,d)&&!offDay(d))return d}return null}
 function missed(){const t=today(),out=[];
   for(const s of students())for(const p of act(s)){
     let d=p.base||t;if(p.from&&p.from>d)d=p.from;const lim=addD(t,-21);if(d<lim)d=lim;
-    for(;d<t;d=addD(d,1))if(pdays(p).includes(pd(d).getDay())&&!rec(p.id,d)&&!postponed(s.id,d)&&!offDay(d))out.push({s,p,d});
+    for(;d<t;d=addD(d,1))if(pdays(p).includes(pd(d).getDay())&&!rec(p.id,d)&&(isBook(p)||!postponed(s.id,d))&&!offDay(d))out.push({s,p,d});
   }return out.sort((a,b)=>a.d.localeCompare(b.d))}
 function progress(p){const dn=recsOf(p.id).filter(r=>r.status==='done');const u=unitAt(p,addD(today(),3650));
   const doneTo=u[0]-1;const lap=p.total?1+dn.filter(r=>r.date>=(p.base||'')&&r.unit[1]>=p.total).length:1;
@@ -848,7 +848,7 @@ function readEdit(){
 const dtOn=d=>Object.values(S.dtests||{}).filter(t=>t.date===d).sort((a,b)=>String(a.book).localeCompare(String(b.book),'ko')||String(a.range).localeCompare(String(b.range),'ko'));
 const postponed=(sid,d)=>dtOn(d).some(t=>(t.sids||[]).includes(sid)); /* 일일테스트가 있는 날은 정규 진도를 항상 다음 시험일로 넘김 */
 const planOwner=pid=>students().find(x=>(x.plans||[]).some(q=>q.id===pid));
-const postP=(p,d)=>{if(!dtOn(d).length)return false;const g=planOwner(p.id);return !!g&&postponed(g.id,d)};
+const postP=(p,d)=>{if(isBook(p)||!dtOn(d).length)return false; /* 교재는 일일테스트가 있어도 그대로 진행 */const g=planOwner(p.id);return !!g&&postponed(g.id,d)};
 const dtRec=(tid,sid)=>S.records['dt_'+tid+'_'+sid];
 function dtSection(){
   const ts=dtOn(cur);if(!ts.length)return '';
