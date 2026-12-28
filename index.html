@@ -420,7 +420,7 @@ table.mx{width:auto;min-width:0}
 #list:not(.bylist) .rws .row>.who{flex:1 1 auto}
 #list:not(.bylist) .rws .row:not(.isbk){gap:8px}
 #list:not(.bylist) .rws .row:not(.isbk)>.unit{width:64px;text-align:center}
-#list:not(.bylist) .rws .row:not(.isbk)>.act{width:196px;justify-content:flex-start}
+#list:not(.bylist) .rws .row:not(.isbk)>.act{width:229px;justify-content:flex-start}
 #list:not(.bylist) .rws .row.isbk>.act{width:94px;justify-content:flex-start;flex-wrap:nowrap}
 #list:not(.bylist) .rws .act button{white-space:nowrap;flex:none}
 #list:not(.bylist) .rws .row.isbk{gap:6px}
@@ -445,7 +445,10 @@ table.mx{width:auto;min-width:0}
 /* 교재별 보기: 교재 진도 칸을 기록·결석 버튼 바로 앞(오른쪽)에 */
 .bylist .row.isbk{grid-template-columns:minmax(0,1fr) auto auto}
 .bylist .row.isbk>.unit{justify-self:end}
-.bylist .row.isbk .pgin{width:120px}
+.bylist .row.isbk .pgin{width:117px}
+/* 지난번 결석 표시: 입력칸 바로 왼쪽 고정 자리 (모든 줄에 같은 자리라 칸이 움직이지 않음) */
+.pab{display:inline-block;width:30px;flex:none;font-size:12px;font-weight:700;color:#c4382f;text-align:center;white-space:nowrap}
+.row.isbk>.unit{display:flex;align-items:center;gap:3px}
 .holnote{margin:2px 0 10px;font-size:15px;font-weight:700}
 .evh{font-size:15px;margin:10px 0 4px}.g-ev{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-top:10px}
 @media(max-width:700px){.g-ev{grid-template-columns:1fr}}
@@ -655,13 +658,14 @@ function rowHtml(s,p,date,byBook){
   const r=rec(p.id,date),xr=extras.find(e=>e.pid===p.id&&e.date===date),rt=r?!!r.retest:!!(xr&&xr.rt);let u=unitAt(p,date);if(rt&&(!r||r.status==='absent')){const L=lastDone(p,date);if(L)u=L.unit}const fin=!rt&&isFin(p,u);
   const prev=r?'':(()=>{const last=recsOf(p.id).filter(x=>x.date<date).sort((a,b)=>b.date.localeCompare(a.date))[0];
     return last&&last.status!=='done'?`지난번 ${stl(p,last.status)} → 같은 범위 다시`:''})();
+  const pab=`<span class="pab" title="${prev?esc(prev):''}">${prev&&!rt?'결석':''}</span>`;
   return `<div class="row ${r?r.status:''}${tcl(s)}${isBook(p)?' isbk':''}" data-sid="${esc(s.id)}" data-pid="${esc(p.id)}"${rt?' data-rt="1"':''}>
-   <div class="who">${byBook?`<i class="dot tc-${esc(s.tcolor||'b')}"></i><b class="nm2">${esc(s.name)}</b> <span class="book">${esc(meta(s))}</span>`:`<span class="tag ${tg(p)}${tcl(s)}" style="margin-left:0">${kind(p)}</span><b>${esc(p.book)}</b>${rt?' <span class="pnote">· 재시험</span>':''}${prev&&!rt?` <span class="pnote">· ${esc(prev.split(' →')[0])}</span>`:''}`}${byBook&&rt?' <span class="pnote">· 재시험</span>':''}</div>
-   <div class="unit">${isBook(p)?`<input name="pg" class="pgin" placeholder="진도" aria-label="진도 페이지" value="${r&&r.page?esc(r.page):''}">`:esc(fmtU(p,u))}<small>${r?'':byBook?`<span class="rtx">${esc(prev)}</span>`:''}</small></div>
+   <div class="who">${byBook?`<i class="dot tc-${esc(s.tcolor||'b')}"></i><b class="nm2">${esc(s.name)}</b> <span class="book">${esc(meta(s))}</span>`:`<span class="tag ${tg(p)}${tcl(s)}" style="margin-left:0">${kind(p)}</span><b>${esc(p.book)}</b>${rt?' <span class="pnote">· 재시험</span>':''}`}${byBook&&rt?' <span class="pnote">· 재시험</span>':''}</div>
+   <div class="unit">${isBook(p)?`${pab}<input name="pg" class="pgin" placeholder="진도" aria-label="진도 페이지" value="${r&&r.page?esc(r.page):''}">`:esc(fmtU(p,u))}<small></small></div>
    <div class="act">${fin&&!r?'<span class="book">이 교재는 끝났어요</span>':isBook(p)?`
      <button class="b-done ${r&&r.status!=='absent'?'on':''}" data-a="mk" data-st="done">${r&&r.status!=='absent'?'수정':'기록'}</button>
      ${!r?'<button class="b-absent" data-a="mk" data-st="absent">결석</button>':r.status==='absent'?'<button class="b-absent on" data-a="unmk" title="결석 기록을 지워요">결석 취소</button>':'<button class="link" data-a="unmk">지우기</button>'}`:`
-     <input name="tot" type="number" min="0" inputmode="numeric" placeholder="${esc(cnt(p)??kind(p))}" aria-label="총 ${kind(p)} 수" value="${r&&r.total!=null?esc(r.total):''}">
+     ${pab}<input name="tot" type="number" min="0" inputmode="numeric" placeholder="${esc(cnt(p)??kind(p))}" aria-label="총 ${kind(p)} 수" value="${r&&r.total!=null?esc(r.total):''}">
      <input name="wr" type="number" min="0" inputmode="numeric" placeholder="틀림" aria-label="틀린 수" value="${r&&r.wrong!=null?esc(r.wrong):''}">
      <button class="b-done ${r&&r.status!=='absent'?'on':''}" data-a="mk" data-st="done">${r&&r.status!=='absent'?'수정':'기록'}</button>
      ${!r?'<button class="b-absent" data-a="mk" data-st="absent">결석</button>':r.status==='absent'?'<button class="b-absent on" data-a="unmk" title="결석 기록을 지워요">결석 취소</button>':'<button class="link" data-a="unmk">지우기</button>'}`}</div></div>`;
