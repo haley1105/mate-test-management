@@ -420,7 +420,7 @@ table.mx{width:auto;min-width:0}
 #list:not(.bylist) .rws .row>.who{flex:1 1 auto}
 #list:not(.bylist) .rws .row:not(.isbk){gap:8px}
 #list:not(.bylist) .rws .row:not(.isbk)>.unit{width:64px;text-align:center}
-#list:not(.bylist) .rws .row:not(.isbk)>.act{width:232px;justify-content:flex-start}
+#list:not(.bylist) .rws .row:not(.isbk)>.act{width:196px;justify-content:flex-start}
 #list:not(.bylist) .rws .row.isbk>.act{width:126px;justify-content:flex-start;flex-wrap:nowrap}
 #list:not(.bylist) .rws .act button{white-space:nowrap;flex:none}
 #list:not(.bylist) .rws .row.isbk{gap:6px}
@@ -445,9 +445,46 @@ table.mx{width:auto;min-width:0}
 /* 교재별 보기: 교재 진도 칸을 기록·결석 버튼 바로 앞(오른쪽)에 */
 .bylist .row.isbk{grid-template-columns:minmax(0,1fr) auto auto}
 .bylist .row.isbk>.unit{justify-self:end}
+.bylist .row.isbk .pgin{width:120px}
 .holnote{margin:2px 0 10px;font-size:15px;font-weight:700}
 .evh{font-size:15px;margin:10px 0 4px}.g-ev{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-top:10px}
 @media(max-width:700px){.g-ev{grid-template-columns:1fr}}
+/* ===== 컴퓨터 화면 정리 (시안 반영) ===== */
+/* DAILY 학생별: 학생을 두 줄(세로 단)로 */
+#list:not(.bylist){display:block;column-count:2;column-gap:36px}
+#list:not(.bylist) .sgrp{break-inside:avoid;grid-template-columns:84px minmax(0,1fr);padding:6px 0}
+#list:not(.bylist) .rws{display:flex;flex-direction:column;gap:2px}
+#list:not(.bylist) .rws .row,#list:not(.bylist) .rws .row:nth-child(odd),#list:not(.bylist) .rws .row:nth-child(n+3){border-right:0;border-top:0}
+#list:not(.bylist) .rws .row:only-child{grid-column:auto}
+.sgrp.allabs{opacity:.6}
+#list.bylist .row.absent{opacity:.6}
+/* 버튼: 기록은 또렷하게, 결석은 가볍게 */
+.row .act .b-done{background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:8px;font-weight:700}
+.row .act .b-done:hover{background:#f1f1ef}
+.row .act .b-done.on{background:#fff;color:#1a1a1a;border:2px solid #cfcfca}
+.row .act .b-absent{background:none;border:0;color:#6b6b6b;font-weight:500;min-width:44px}
+.row .act .b-absent:hover{color:#c4382f}
+.row .act .b-absent.on{background:none;color:#c4382f;font-weight:700}
+.row .act .link{color:#6b6b6b}
+.row input[name=tot]::placeholder{color:#b3b3ae}
+.sub b{color:#1a1a1a}
+.misschip{margin-left:10px;height:26px;padding:0 12px;border:0;border-radius:999px;background:#fff1d6;color:#7a4f00;font-weight:700;font-size:13px;cursor:pointer}
+.misschip:hover{background:#ffe6b3}
+/* RECORDS: 칸에는 범위와 점수만 */
+.mx .cell{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mx .cell .un{color:#6b6b6b;font-size:13px}
+.mx .cell .res{font-size:15px}
+.mx td.abs{background:#fbefee}
+.mx .absx{color:#b8352c;font-size:13px}
+.mx th.nm small.bks{display:block;color:#6b6b6b;font-size:12px;font-weight:400}
+.mx td.tot.low{background:#fff1d6}.mx td.tot.low b{color:#7a4f00}
+.mx{font-variant-numeric:tabular-nums}
+/* SETTING: 요일은 글자로, 다른 요일만 강조 / 진행 막대는 검정 */
+.dtx{font-size:14px}.dtx.odd{background:#fff1d6;padding:1px 7px;border-radius:5px}
+.mini i{background:#1a1a1a!important}
+td.sb button{border:0;background:none;color:#6b6b6b;font-weight:500;min-height:0;padding:0 6px}
+td.sb button:first-child{color:#1a1a1a;font-weight:700}
+td.sb button:hover{color:#1a1a1a;text-decoration:underline}
 #toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:#6b6b6b;color:#fff;padding:10px 16px;border-radius:12px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw}
 #toast.show{opacity:1}
 </style>
@@ -590,7 +627,7 @@ function emptyBox(){return `<div class="empty"><h3>아직 등록된 학생이 �
 function vToday(){
   const list=testsOn(cur);const dts=dtOn(cur);const dtn=dts.reduce((a,t)=>a+(t.sids||[]).length,0),dtr=dts.reduce((a,t)=>a+(t.sids||[]).filter(id=>dtRec(t.id,id)).length,0);const n=list.filter(x=>rec(x.p.id,cur)).length+dtr;
   let h=`<div class="hero"><div><h2><button class="evbtn" data-a="tod" title="누르면 오늘 날짜로 돌아가요"><span class="mark">${hd(cur,esc(nice(cur)))}</span></button><button class="evadd" data-a="evopen" title="방학·일정 설정">+ 일정</button>${evOn(cur).map(e=>`<button class="evchip ${e.kind==='vac'?'vac':'etc'}" data-a="evedit" data-id="${esc(e.id)}">${esc(e.name||(e.kind==='vac'?'방학':'일정'))}</button>`).join('')}</h2>
-    <div class="sub">${cur===today()?'오늘 · ':''}시험 ${list.length+dtn}개 · 기록 ${n}개${teachers().length?`<span class="tlg">${teachers().map(([n,c])=>`<span><i class="dot tc-${esc(c)}"></i>${esc(n)}</span>`).join('')}</span>`:''}</div></div>
+    <div class="sub">${cur===today()?'오늘 · ':''}시험 <b>${list.length+dtn}</b>개 중 <b>${n}</b>개 기록${cur===today()?(()=>{const mn=missed().length;return mn?`<button class="misschip" data-a="openmissed">기록이 빠진 지난 시험 ${mn}건</button>`:''})():''}${teachers().length?`<span class="tlg">${teachers().map(([n,c])=>`<span><i class="dot tc-${esc(c)}"></i>${esc(n)}</span>`).join('')}</span>`:''}</div></div>
     <div class="datebar"><div class="seg" role="group" aria-label="보기 방식"><button data-a="dmode" data-m="student" class="${dmode==='student'?'on':''}">학생별</button><button data-a="dmode" data-m="book" class="${dmode==='book'?'on':''}">교재별</button></div><button class="dtbtn" data-a="dtadd">+ 일일테스트</button><button data-a="prev" aria-label="전날">‹</button><button data-a="next" aria-label="다음날">›</button></div></div>`;
   if(!students().length)return h+emptyBox();
   h+=dtSection();
@@ -603,7 +640,7 @@ function vToday(){
       const gs=[...bk.values()].sort((a,b)=>byBook(a.p,b.p)||(order[a.p.type]??3)-(order[b.p.type]??3));
       h+=`<div class="list bylist" id="list">${gs.map(({p,xs})=>`<section class="sgrp bgrp"><div class="sh"><span class="tag ${tg(p)}">${kind(p)}</span><div class="bt"><b>${esc(p.book)}</b><span>${xs.length}명</span></div></div><div class="rws">${[...xs].sort((a,b)=>isAbs(a.p,cur)-isAbs(b.p,cur)||(unitAt(a.p,cur)[0]-unitAt(b.p,cur)[0])).map(x=>rowHtml(x.s,x.p,cur,true)).join('')}</div></section>`).join('')}</div>`;
     }else
-    h+=`<div class="list" id="list">${[...by.values()].sort((a,b)=>allAbs(a.ps,cur)-allAbs(b.ps,cur)).map(({s,ps})=>`<section class="sgrp${tcl(s)}"><div class="sh"><b>${esc(s.name)}</b>${meta(s)?`<span>${esc(meta(s))}</span>`:''}</div><div class="rws">${ps.map(p=>rowHtml(s,p,cur)).join('')}</div></section>`).join('')}</div>`}
+    h+=`<div class="list" id="list">${[...by.values()].sort((a,b)=>allAbs(a.ps,cur)-allAbs(b.ps,cur)).map(({s,ps})=>`<section class="sgrp${tcl(s)}${allAbs(ps,cur)?' allabs':''}"><div class="sh"><b>${esc(s.name)}</b>${meta(s)?`<span>${esc(meta(s))}</span>`:''}</div><div class="rws">${ps.map(p=>rowHtml(s,p,cur)).join('')}</div></section>`).join('')}</div>`}
   if(cur===today()){const m=missed();
     if(m.length)h+=`<details class="missed"><summary>기록이 빠진 지난 시험 ${m.length}건 보기</summary>
     <p>기록하지 않은 시험은 진도가 나가지 않아요. 다음 시험일에 같은 범위가 그대로 나옵니다. 결석으로 정리하거나 그날 결과를 입력하세요.</p>
@@ -622,14 +659,12 @@ function rowHtml(s,p,date,byBook){
    <div class="who">${byBook?`<i class="dot tc-${esc(s.tcolor||'b')}"></i><b class="nm2">${esc(s.name)}</b> <span class="book">${esc(meta(s))}</span>`:`<span class="tag ${tg(p)}${tcl(s)}" style="margin-left:0">${kind(p)}</span><b>${esc(p.book)}</b>${prev?` <span class="pnote">· ${esc(prev.split(' →')[0])}</span>`:''}`}</div>
    <div class="unit">${isBook(p)?`<input name="pg" class="pgin" placeholder="진도" aria-label="진도 페이지" value="${r&&r.page?esc(r.page):''}">`:esc(fmtU(p,u))}<small>${r?'':byBook?`<span class="rtx">${esc(prev)}</span>`:''}</small></div>
    <div class="act">${fin&&!r?'<span class="book">이 교재는 끝났어요</span>':isBook(p)?`
-     <button class="b-done ${r&&r.status!=='absent'?'on':''}" data-a="mk" data-st="done">기록</button>
-     <button class="b-absent ${r&&r.status==='absent'?'on':''}" data-a="mk" data-st="absent">결석</button>
-     ${r?'<button class="link" data-a="unmk">지우기</button>':''}`:`
-     <input name="tot" type="number" min="0" inputmode="numeric" placeholder="${kind(p)}" aria-label="총 ${kind(p)} 수" value="${r&&r.total!=null?esc(r.total):esc(cnt(p)??'')}">
+     <button class="b-done ${r&&r.status!=='absent'?'on':''}" data-a="mk" data-st="done">${r&&r.status!=='absent'?'수정':'기록'}</button>
+     ${!r?'<button class="b-absent" data-a="mk" data-st="absent">결석</button>':r.status==='absent'?'<button class="b-absent on" data-a="unmk" title="결석 기록을 지워요">결석 취소</button>':'<button class="link" data-a="unmk">지우기</button>'}`:`
+     <input name="tot" type="number" min="0" inputmode="numeric" placeholder="${esc(cnt(p)??kind(p))}" aria-label="총 ${kind(p)} 수" value="${r&&r.total!=null?esc(r.total):''}">
      <input name="wr" type="number" min="0" inputmode="numeric" placeholder="틀림" aria-label="틀린 수" value="${r&&r.wrong!=null?esc(r.wrong):''}">
-     <button class="b-done ${r&&r.status!=='absent'?'on':''}" data-a="mk" data-st="done">기록</button>
-     <button class="b-absent ${r&&r.status==='absent'?'on':''}" data-a="mk" data-st="absent">결석</button>
-     ${r?'<button class="link" data-a="unmk">지우기</button>':''}`}</div></div>`;
+     <button class="b-done ${r&&r.status!=='absent'?'on':''}" data-a="mk" data-st="done">${r&&r.status!=='absent'?'수정':'기록'}</button>
+     ${!r?'<button class="b-absent" data-a="mk" data-st="absent">결석</button>':r.status==='absent'?'<button class="b-absent on" data-a="unmk" title="결석 기록을 지워요">결석 취소</button>':'<button class="link" data-a="unmk">지우기</button>'}`}</div></div>`;
 }
 
 function vStudents(){
@@ -647,7 +682,7 @@ function vStudents(){
     if(!ps.length)return `<tr class="first">${head}<td colspan="4" class="book">${nd0?`진행 중인 교재가 없어요 (완료 ${nd0}권은 기록에서 볼 수 있어요)`:'설정된 교재가 없어요'}</td>${tail}</tr>`;
     return ps.map((p,i)=>{const pr=progress(p),nd=nextDate(p,today());
       return `<tr class="${i?'':'first'}">${i?'':head}<td class="bkc"><span class="tag ${tg(p)}${tcl(s)}" style="margin-left:0">${kind(p)}</span>${esc(p.book)}</td>
-      <td><span class="days">${ORDER.map(d=>`<span class="${pdays(p).includes(d)?'on':''}">${WD[d]}</span>`).join('')}</span></td>
+      <td>${(()=>{const ds=ORDER.filter(d=>pdays(p).includes(d));return ds.length===5?'<span class="dtx">월–금</span>':`<span class="dtx odd">${ds.map(d=>WD[d]).join(' ')||'—'}</span>`})()}</td>
       <td class="nx">${nd?`<span>${esc(short(nd))}</span> ${isBook(p)?'':`<b class="hl">${esc(fmtU(p,unitAt(p,nd)))}</b>`}`:'—'}</td>
       <td class="pg">${pr.pct!=null?`<span class="mini"><i style="width:${pr.pct}%"></i></span>${pr.lap>1?`<b class="lap">${pr.lap}회독</b> `:''}${pr.pct}%`:''}</td>${i?'':tail}</tr>`}).join('')}).join('')}</tbody></table></div>`;
   return h;
@@ -658,7 +693,7 @@ let hm=today().slice(0,7),histBook=null,histGrade=null,setGrade='전체';
 const pctOf=(t,w)=>t?Math.round((t-w)/t*100):null;
 function cellOf(r,p){
   if(isBook(p))return r.status==='absent'?`<b class="res ox x">X</b>`:`<b class="res ox">O</b>${r.page?`<span class="pgt">${esc(pgShow(r.page))}</span>`:''}`;
-  if(r.status==='absent')return `<span class="chip absent">결석</span>`;
+  if(r.status==='absent')return `<b class="absx">결석</b>`;
   if(r.total!=null){const w=r.wrong||0;return `<b class="res">-${esc(w)}/${esc(r.total)}</b>`}
   return r.score!=null?`<b class="res">${esc(r.score)}점</b>`:'';
 }
@@ -674,9 +709,9 @@ function vHistory(){
    ${ss.map(s=>{const pids=new Set(s.plans.map(p=>p.id));const mine=recs.filter(r=>pids.has(r.pid)||(r.dt&&owner[r.pid].s===s));
      const wt=mine.filter(r=>r.status!=='absent'&&r.total!=null);
      const T=wt.reduce((a,r)=>a+r.total,0),W=wt.reduce((a,r)=>a+(r.wrong||0),0),rt=pctOf(T,W);
-     return `<tr><th class="nm" scope="row"><button class="link nmb" data-a="hist" data-sid="${esc(s.id)}">${esc(s.name)}</button>${meta(s)?`<small>${esc(meta(s))}</small>`:''}</th>
-     ${dates.map(d=>{const day=mine.filter(r=>r.date===d).sort((x,y)=>byBook(owner[x.pid].p,owner[y.pid].p));return `<td>${day.map(r=>`<div class="cell">${r.dt?'':`<span class="bk">${esc(owner[r.pid].p.book)}</span>`}<span class="un">${r.dt?`<span class="tag dtt mini-t">일일</span>${esc(r.range||'')}`:isBook(owner[r.pid].p)?'':esc(fmtU(owner[r.pid].p,r.unit))}</span>${cellOf(r,owner[r.pid].p)}</div>`).join('')}</td>`}).join('')}
-     ${dates.length?'':'<td class="none"></td>'}<td class="tot">${rt==null?'—':`<b>${rt}%</b><span class="rate">-${W}/${T}</span>`}</td></tr>`}).join('')}</tbody></table></div>`;
+     return `<tr><th class="nm" scope="row"><button class="link nmb" data-a="hist" data-sid="${esc(s.id)}">${esc(s.name)}</button>${meta(s)?`<small>${esc(meta(s))}</small>`:''}${(()=>{const bks=[...new Set(s.plans.filter(p=>!p.done||mine.some(r=>r.pid===p.id)).map(p=>p.book.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));return bks.length?`<small class="bks">${esc(bks.join(', '))}</small>`:''})()}</th>
+     ${dates.map(d=>{const day=mine.filter(r=>r.date===d).sort((x,y)=>byBook(owner[x.pid].p,owner[y.pid].p));const many=new Set(mine.filter(r=>!r.dt).map(r=>r.pid)).size>1;return `<td class="${day.length&&day.every(r=>r.status==='absent')?'abs':''}">${day.map(r=>`<div class="cell">${r.dt||!many?'':`<span class="tag ${tg(owner[r.pid].p)} mini-t" title="${esc(owner[r.pid].p.book)}">${kind(owner[r.pid].p)}</span>`}<span class="un">${r.dt?`<span class="tag dtt mini-t">일일</span>${esc(r.range||'')}`:isBook(owner[r.pid].p)?'':esc(fmtU(owner[r.pid].p,r.unit))}</span>${cellOf(r,owner[r.pid].p)}</div>`).join('')}</td>`}).join('')}
+     ${dates.length?'':'<td class="none"></td>'}<td class="tot${rt!=null&&rt<90?' low':''}">${rt==null?'—':`<b>${rt}%</b><span class="rate">-${W}/${T}</span>`}</td></tr>`}).join('')}</tbody></table></div>`;
 
   let s=ss.find(x=>x.ids.includes(histSid));if(!s)s=ss[0];histSid=s.id;
   // 1단계 학년 → 2단계 이름
@@ -991,7 +1026,7 @@ function closeEdit(){$('#modal').classList.remove('open');draft=null}
 function mark(row,status,date){
   if(row.dataset.dt){markDt(row,status);return}
   const sid=row.dataset.sid,pid=row.dataset.pid,p=findPlan(sid,pid);if(!p)return;
-  const v=n=>{const el=row.querySelector(`[name=${n}]`);return el&&el.value!==''?Number(el.value):null};
+  const v=n=>{const el=row.querySelector(`[name=${n}]`);if(!el)return null;if(el.value!=='')return Number(el.value);return /^\d+$/.test(el.placeholder||'')?Number(el.placeholder):null};
   let total=v('tot'),wrong=v('wr');
   let page=null;if(isBook(p)){total=null;wrong=null;const pe=row.querySelector('[name=pg]');page=status==='absent'?null:pgFix(pe&&pe.value)}
   else if(status==='done'){
@@ -1106,6 +1141,7 @@ document.addEventListener('click',e=>{
   else if(a==='bkyes'){const P=mg.bkp;if(!P)return;mg.bkp=null;
     for(const c of ['students','records','dtests','classes','events'])for(const [id,o] of Object.entries(P.j[c]||{}))if(o&&typeof o==='object')put(c,{...o,id:o.id||id});
     toast(`백업에서 ${P.cnt}건을 되살렸어요`);drawMgr()}
+  else if(a==='openmissed'){const d=$('details.missed');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}}
   else if(a==='mgtab'){if(mg.tab==='students'){readBk()}mg.tab=b.dataset.t;mg.cdraft=null;drawMgr()}
   else if(a==='mgclose'){closeMgr()}
   else if(a==='bksave'){bulkAdd()}
