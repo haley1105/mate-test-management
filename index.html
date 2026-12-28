@@ -408,7 +408,7 @@ table.mx{width:auto;min-width:0}
 #list:not(.bylist) .act input{width:48px}
 #list:not(.bylist) .act button{padding:0 7px;font-size:12.5px}
 #list:not(.bylist) .act .link{padding:0 2px;font-size:12px}
-#list:not(.bylist) .pgin{width:64px}
+#list:not(.bylist) .pgin{width:96px}
 #list:not(.bylist) .who{font-size:13.5px}#list:not(.bylist) .who b{font-size:13.5px}
 #list:not(.bylist) .rws .row{grid-template-columns:minmax(0,1fr) 68px 236px}
 #list:not(.bylist) .unit{text-align:center;min-width:0}
@@ -421,7 +421,7 @@ table.mx{width:auto;min-width:0}
 #list:not(.bylist) .rws .row:not(.isbk){gap:8px}
 #list:not(.bylist) .rws .row:not(.isbk)>.unit{width:64px;text-align:center}
 #list:not(.bylist) .rws .row:not(.isbk)>.act{width:196px;justify-content:flex-start}
-#list:not(.bylist) .rws .row.isbk>.act{width:126px;justify-content:flex-start;flex-wrap:nowrap}
+#list:not(.bylist) .rws .row.isbk>.act{width:94px;justify-content:flex-start;flex-wrap:nowrap}
 #list:not(.bylist) .rws .act button{white-space:nowrap;flex:none}
 #list:not(.bylist) .rws .row.isbk{gap:6px}
 #list:not(.bylist) .rws .who{display:flex;align-items:center;min-width:0}
@@ -595,7 +595,7 @@ function unitAt(p,date){
 const isFin=(p,u)=>p.total&&u[0]>p.total;
 function fmtU(p,u){if(isFin(p,u))return '교재 완료';const b=p.total?Math.min(u[1],p.total):u[1];return `${p.label} ${b>u[0]?u[0]+'–'+b:u[0]}`}
 function testsOn(date){const w=pd(date).getDay(),out=[];
-  for(const s of students())for(const p of act(s))if(pdays(p).includes(w)&&(!p.from||date>=p.from)&&(rec(p.id,date)||(!offDay(date)&&!postponed(s.id,date)&&!isFin(p,unitAt(p,date)))))out.push({s,p});return out} /* 완료(done)·끝난 교재는 숨김 */
+  for(const s of students())for(const p of act(s))if((pdays(p).includes(w)&&(!p.from||date>=p.from)&&(rec(p.id,date)||(!offDay(date)&&!postponed(s.id,date)&&!isFin(p,unitAt(p,date)))))||(!pdays(p).includes(w)&&rec(p.id,date)))out.push({s,p});return out} /* 완료(done)·끝난 교재는 숨김 */
 function nextDate(p,from){if(p.from&&p.from>from)from=p.from;for(let i=0;i<90;i++){const d=addD(from,i);if(pdays(p).includes(pd(d).getDay())&&!rec(p.id,d)&&!postP(p,d)&&!offDay(d))return d}return null}
 function missed(){const t=today(),out=[];
   for(const s of students())for(const p of act(s)){
@@ -625,10 +625,10 @@ function emptyBox(){return `<div class="empty"><h3>아직 등록된 학생이 �
   <div class="btns"><button class="primary" data-a="add">학생 추가</button><button data-a="sample">예시 학생 3명 넣어 보기</button></div></div>`}
 
 function vToday(){
-  const list=testsOn(cur);const dts=dtOn(cur);const dtn=dts.reduce((a,t)=>a+(t.sids||[]).length,0),dtr=dts.reduce((a,t)=>a+(t.sids||[]).filter(id=>dtRec(t.id,id)).length,0);const n=list.filter(x=>rec(x.p.id,cur)).length+dtr;
+  const list=[...testsOn(cur),...extraOn(cur)];const dts=dtOn(cur);const dtn=dts.reduce((a,t)=>a+(t.sids||[]).length,0),dtr=dts.reduce((a,t)=>a+(t.sids||[]).filter(id=>dtRec(t.id,id)).length,0);const n=list.filter(x=>rec(x.p.id,cur)).length+dtr;
   let h=`<div class="hero"><div><h2><button class="evbtn" data-a="tod" title="누르면 오늘 날짜로 돌아가요"><span class="mark">${hd(cur,esc(nice(cur)))}</span></button><button class="evadd" data-a="evopen" title="방학·일정 설정">+ 일정</button>${evOn(cur).map(e=>`<button class="evchip ${e.kind==='vac'?'vac':'etc'}" data-a="evedit" data-id="${esc(e.id)}">${esc(e.name||(e.kind==='vac'?'방학':'일정'))}</button>`).join('')}</h2>
     <div class="sub">${cur===today()?'오늘 · ':''}시험 <b>${list.length+dtn}</b>개 중 <b>${n}</b>개 기록${cur===today()?(()=>{const mn=missed().length;return mn?`<button class="misschip" data-a="openmissed">기록이 빠진 지난 시험 ${mn}건</button>`:''})():''}${teachers().length?`<span class="tlg">${teachers().map(([n,c])=>`<span><i class="dot tc-${esc(c)}"></i>${esc(n)}</span>`).join('')}</span>`:''}</div></div>
-    <div class="datebar"><div class="seg" role="group" aria-label="보기 방식"><button data-a="dmode" data-m="student" class="${dmode==='student'?'on':''}">학생별</button><button data-a="dmode" data-m="book" class="${dmode==='book'?'on':''}">교재별</button></div><button class="dtbtn" data-a="dtadd">+ 일일테스트</button><button data-a="prev" aria-label="전날">‹</button><button data-a="next" aria-label="다음날">›</button></div></div>`;
+    <div class="datebar"><div class="seg" role="group" aria-label="보기 방식"><button data-a="dmode" data-m="student" class="${dmode==='student'?'on':''}">학생별</button><button data-a="dmode" data-m="book" class="${dmode==='book'?'on':''}">교재별</button></div><button class="dtbtn" data-a="xopen" title="시험 요일이 아닌 날 온 학생 · 재시험">+ 추가 시험</button><button class="dtbtn" data-a="dtadd">+ 일일테스트</button><button data-a="prev" aria-label="전날">‹</button><button data-a="next" aria-label="다음날">›</button></div></div>`;
   if(!students().length)return h+emptyBox();
   h+=dtSection();
   if(!list.length&&!dts.length&&offDay(cur)){const e=evOn(cur).find(x=>x.noTest)||{name:HOL[cur]};h+=`<div class="empty"><h3>${esc(e.name||'방학')}${josa(e.name||'방학')} 시험이 없어요</h3>진도는 다음 시험일에 그대로 이어져요.</div>`}
@@ -652,11 +652,11 @@ function vToday(){
 const isAbs=(p,d)=>{const r=rec(p.id,d);return r&&r.status==='absent'?1:0};
 const allAbs=(ps,d)=>ps.length&&ps.every(p=>isAbs(p,d))?1:0;
 function rowHtml(s,p,date,byBook){
-  const r=rec(p.id,date),u=unitAt(p,date),fin=isFin(p,u);
+  const r=rec(p.id,date),xr=extras.find(e=>e.pid===p.id&&e.date===date),rt=r?!!r.retest:!!(xr&&xr.rt);let u=unitAt(p,date);if(rt&&(!r||r.status==='absent')){const L=lastDone(p,date);if(L)u=L.unit}const fin=!rt&&isFin(p,u);
   const prev=r?'':(()=>{const last=recsOf(p.id).filter(x=>x.date<date).sort((a,b)=>b.date.localeCompare(a.date))[0];
     return last&&last.status!=='done'?`지난번 ${stl(p,last.status)} → 같은 범위 다시`:''})();
-  return `<div class="row ${r?r.status:''}${tcl(s)}${isBook(p)?' isbk':''}" data-sid="${esc(s.id)}" data-pid="${esc(p.id)}">
-   <div class="who">${byBook?`<i class="dot tc-${esc(s.tcolor||'b')}"></i><b class="nm2">${esc(s.name)}</b> <span class="book">${esc(meta(s))}</span>`:`<span class="tag ${tg(p)}${tcl(s)}" style="margin-left:0">${kind(p)}</span><b>${esc(p.book)}</b>${prev?` <span class="pnote">· ${esc(prev.split(' →')[0])}</span>`:''}`}</div>
+  return `<div class="row ${r?r.status:''}${tcl(s)}${isBook(p)?' isbk':''}" data-sid="${esc(s.id)}" data-pid="${esc(p.id)}"${rt?' data-rt="1"':''}>
+   <div class="who">${byBook?`<i class="dot tc-${esc(s.tcolor||'b')}"></i><b class="nm2">${esc(s.name)}</b> <span class="book">${esc(meta(s))}</span>`:`<span class="tag ${tg(p)}${tcl(s)}" style="margin-left:0">${kind(p)}</span><b>${esc(p.book)}</b>${rt?' <span class="pnote">· 재시험</span>':''}${prev&&!rt?` <span class="pnote">· ${esc(prev.split(' →')[0])}</span>`:''}`}${byBook&&rt?' <span class="pnote">· 재시험</span>':''}</div>
    <div class="unit">${isBook(p)?`<input name="pg" class="pgin" placeholder="진도" aria-label="진도 페이지" value="${r&&r.page?esc(r.page):''}">`:esc(fmtU(p,u))}<small>${r?'':byBook?`<span class="rtx">${esc(prev)}</span>`:''}</small></div>
    <div class="act">${fin&&!r?'<span class="book">이 교재는 끝났어요</span>':isBook(p)?`
      <button class="b-done ${r&&r.status!=='absent'?'on':''}" data-a="mk" data-st="done">${r&&r.status!=='absent'?'수정':'기록'}</button>
@@ -710,7 +710,7 @@ function vHistory(){
      const wt=mine.filter(r=>r.status!=='absent'&&r.total!=null);
      const T=wt.reduce((a,r)=>a+r.total,0),W=wt.reduce((a,r)=>a+(r.wrong||0),0),rt=pctOf(T,W);
      return `<tr><th class="nm" scope="row"><button class="link nmb" data-a="hist" data-sid="${esc(s.id)}">${esc(s.name)}</button>${meta(s)?`<small>${esc(meta(s))}</small>`:''}${(()=>{const bks=[...new Set(s.plans.filter(p=>!p.done||mine.some(r=>r.pid===p.id)).map(p=>p.book.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));return bks.length?`<small class="bks">${esc(bks.join(', '))}</small>`:''})()}</th>
-     ${dates.map(d=>{const day=mine.filter(r=>r.date===d).sort((x,y)=>byBook(owner[x.pid].p,owner[y.pid].p));const many=new Set(mine.filter(r=>!r.dt).map(r=>r.pid)).size>1;return `<td class="${day.length&&day.every(r=>r.status==='absent')?'abs':''}">${day.map(r=>`<div class="cell">${r.dt||!many?'':`<span class="tag ${tg(owner[r.pid].p)} mini-t" title="${esc(owner[r.pid].p.book)}">${kind(owner[r.pid].p)}</span>`}<span class="un">${r.dt?`<span class="tag dtt mini-t">일일</span>${esc(r.range||'')}`:isBook(owner[r.pid].p)?'':esc(fmtU(owner[r.pid].p,r.unit))}</span>${cellOf(r,owner[r.pid].p)}</div>`).join('')}</td>`}).join('')}
+     ${dates.map(d=>{const day=mine.filter(r=>r.date===d).sort((x,y)=>byBook(owner[x.pid].p,owner[y.pid].p));const many=new Set(mine.filter(r=>!r.dt).map(r=>r.pid)).size>1;return `<td class="${day.length&&day.every(r=>r.status==='absent')?'abs':''}">${day.map(r=>`<div class="cell">${r.dt||!many?'':`<span class="tag ${tg(owner[r.pid].p)} mini-t" title="${esc(owner[r.pid].p.book)}">${kind(owner[r.pid].p)}</span>`}<span class="un">${r.retest?'<span class="tag dtt mini-t">재시</span>':''}${r.dt?`<span class="tag dtt mini-t">일일</span>${esc(r.range||'')}`:isBook(owner[r.pid].p)?'':esc(fmtU(owner[r.pid].p,r.unit))}</span>${cellOf(r,owner[r.pid].p)}</div>`).join('')}</td>`}).join('')}
      ${dates.length?'':'<td class="none"></td>'}<td class="tot${rt!=null&&rt<90?' low':''}">${rt==null?'—':`<b>${rt}%</b><span class="rate">-${W}/${T}</span>`}</td></tr>`}).join('')}</tbody></table></div>`;
 
   let s=ss.find(x=>x.ids.includes(histSid));if(!s)s=ss[0];histSid=s.id;
@@ -904,6 +904,25 @@ function drawEv(){const d=evDraft._d,list=evOn(d).filter(e=>e.id!==evDraft.id);c
   <label class="sync" style="margin-top:12px"><input type="checkbox" id="ev-nt" ${evDraft.noTest?'checked':''}>이 기간에는 시험 없음 (진도는 다음 시험일로 그대로 넘어가요)</label>
   <div class="foot">${evDraft._new?'<span></span>':'<button class="danger" data-a="evdel">삭제</button>'}<div><button data-a="evclose">닫기</button><button class="primary" data-a="evsave">저장</button></div></div>`}
 function closeEv(){$('#modal').classList.remove('open');evDraft=null}
+
+/* ---------- 추가 시험: 시험 요일이 아닌 날 온 학생 · 재시험 ---------- */
+let extras=[],xDraft=null;
+const lastDone=(p,date)=>{let l=null;for(const x of recsOf(p.id))if(x.status==='done'&&x.date<date&&x.date>=(p.base||'')&&(!l||x.date>l.date))l=x;return l};
+function extraOn(date){const have=new Set(testsOn(date).map(x=>x.p.id)),out=[];
+  for(const e of extras)if(e.date===date&&!have.has(e.pid)){const s=students().find(g=>g.id===e.sid||g.ids.includes(e.sid));const p=s&&act(s).find(q=>q.id===e.pid);if(p&&!out.some(o=>o.p.id===p.id))out.push({s,p})}return out}
+function openX(){const ss=students().filter(s=>act(s).length);if(!ss.length){toast('먼저 학생을 추가해 주세요');return}xDraft={sid:ss[0].id,pid:null,rt:false};drawX();$('#modal').classList.add('open')}
+function closeX(){$('#modal').classList.remove('open');xDraft=null}
+function drawX(){const ss=students().filter(s=>act(s).length);const s=ss.find(x=>x.id===xDraft.sid)||ss[0];xDraft.sid=s.id;
+  const have=new Set([...testsOn(cur),...extraOn(cur)].filter(x=>x.s.id===s.id).map(x=>x.p.id));
+  const ps=act(s).filter(p=>!have.has(p.id));if(!ps.some(p=>p.id===xDraft.pid))xDraft.pid=ps[0]?ps[0].id:null;
+  const p=ps.find(q=>q.id===xDraft.pid);let prv='';if(p&&!isBook(p)){const L=lastDone(p,cur);prv=fmtU(p,xDraft.rt&&L?L.unit:unitAt(p,cur))}
+  $('#sheet').innerHTML=`<h2>${esc(nice(cur))} 추가 시험</h2>
+  <p class="hint">시험 요일이 아닌 날 온 학생이나 재시험을 이 날 목록에 넣어요. 결과를 기록하면 다음 시험 범위가 바로 바뀌어요.</p>
+  <div class="g-ev" style="grid-template-columns:1fr 1.4fr"><div class="f"><label for="x-s">학생</label><select id="x-s">${ss.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?'selected':''}>${esc(x.name)}${meta(x)?' · '+esc(meta(x)):''}</option>`).join('')}</select></div>
+  <div class="f"><label for="x-p">교재</label>${ps.length?`<select id="x-p">${ps.map(q=>`<option value="${esc(q.id)}" ${q.id===xDraft.pid?'selected':''}>${kind(q)} · ${esc(q.book)}</option>`).join('')}</select>`:'<div class="hint">이 날 목록에 이 학생의 교재가 이미 모두 있어요.</div>'}</div></div>
+  <div class="f" style="margin-top:12px"><label>종류</label><div class="seg" role="group"><button type="button" data-a="xkind" data-k="0" class="${xDraft.rt?'':'on'}">다음 진도</button><button type="button" data-a="xkind" data-k="1" class="${xDraft.rt?'on':''}">재시험 (지난 범위 다시)</button></div></div>
+  ${prv?`<p style="margin:12px 0 0;font-size:15px">볼 범위: <b>${esc(prv)}</b>${xDraft.rt?' · 재시험은 진도를 넘기지 않아요':''}</p>`:''}
+  <div class="foot"><span></span><div><button data-a="xclose">닫기</button><button class="primary" data-a="xadd" ${p?'':'disabled'}>목록에 넣기</button></div></div>`}
 /* ---------- 반 관리 · 학생 여러 명 추가 ---------- */
 function allClasses(){
   const m=new Map();
@@ -1034,9 +1053,10 @@ function mark(row,status,date){
     if(wrong==null)wrong=0;
     if(wrong>total){toast('틀린 수가 총 개수보다 많아요');return}
   }else{total=null;wrong=null}
-  const old=rec(pid,date);let u=old&&old.status!=='absent'?old.unit:unitAt(p,date);
+  const old=rec(pid,date);let u=old&&old.status!=='absent'?old.unit:unitAt(p,date);const rt=row.dataset.rt==='1';
+  if(rt&&(!old||old.status==='absent')){const L=lastDone(p,date);if(L)u=L.unit}
   if(p.total)u=[u[0],Math.min(u[1],p.total)];
-  put('records',{id:pid+'_'+date,sid,pid,date,unit:u,status,total,wrong,page,at:Date.now()});
+  put('records',{id:pid+'_'+date,sid,pid,date,unit:u,status,total,wrong,page,retest:rt||null,at:Date.now()});
   if(status==='absent')toast('다음 시험일에 같은 범위가 나와요');
 }
 function absent(sid,pid,d){const p=findPlan(sid,pid);if(!p)return;const u=unitAt(p,d);
@@ -1142,6 +1162,10 @@ document.addEventListener('click',e=>{
     for(const c of ['students','records','dtests','classes','events'])for(const [id,o] of Object.entries(P.j[c]||{}))if(o&&typeof o==='object')put(c,{...o,id:o.id||id});
     toast(`백업에서 ${P.cnt}건을 되살렸어요`);drawMgr()}
   else if(a==='openmissed'){const d=$('details.missed');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}}
+  else if(a==='xopen'){openX()}
+  else if(a==='xkind'){xDraft.rt=b.dataset.k==='1';drawX()}
+  else if(a==='xclose'){closeX()}
+  else if(a==='xadd'){if(!xDraft||!xDraft.pid)return;extras.push({sid:xDraft.sid,pid:xDraft.pid,date:cur,rt:xDraft.rt});closeX();render();toast('목록에 넣었어요. 결과를 기록해 주세요')}
   else if(a==='mgtab'){if(mg.tab==='students'){readBk()}mg.tab=b.dataset.t;mg.cdraft=null;drawMgr()}
   else if(a==='mgclose'){closeMgr()}
   else if(a==='bksave'){bulkAdd()}
@@ -1210,6 +1234,7 @@ document.addEventListener('click',e=>{
     const sv=groupOf(target);const n=doSync&&sv?syncClass(sv):0;
     toast(other?'이름·학년·반이 같은 학생과 하나로 합쳤어요':n?`저장했어요. 같은 반 ${n}명에게 새 교재를 넣었어요 (이미 있는 교재는 그대로)`:'저장했어요')}
 });
+document.addEventListener('change',e=>{if(!xDraft)return;if(e.target.id==='x-s'){xDraft.sid=e.target.value;xDraft.pid=null;drawX()}else if(e.target.id==='x-p'){xDraft.pid=e.target.value;drawX()}});
 document.addEventListener('input',e=>{if(e.target.name==='pg'){const el=e.target,c=pgCore(el.value);const nv=c?'~'+c+'p':'';if(el.value!==nv){el.value=nv;try{el.setSelectionRange(nv.length-1,nv.length-1)}catch(_){}}}});
 document.addEventListener('input',e=>{if(e.target.id==='f-grade'||e.target.id==='f-cls')updSync();if(e.target.name==='book'){const pl=e.target.closest('.pl');const t=pl&&document.querySelector(`[data-pt="${pl.dataset.i}"]`);if(t)t.textContent=e.target.value.trim()||'새 교재'}
   if(e.target.name==='type'){const pl=e.target.closest('.pl');const t=pl&&document.querySelector(`.ptab[data-i="${pl.dataset.i}"] .tag`);if(t){const q={type:e.target.value};t.className='tag '+tg(q);t.textContent=kind(q)}}});
@@ -1230,6 +1255,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&draft)closeEdit();
   if(e.key==='Escape'&&dtDraft)closeDt();
   if(e.key==='Escape'&&evDraft)closeEv();
+  if(e.key==='Escape'&&xDraft)closeX();
   if(e.key==='Escape'&&mg)closeMgr();
   if(e.key==='Enter'&&mg&&(e.target.id==='bk-name'||e.target.id==='bk-grade')){e.preventDefault();bkOne()}
   if(e.key==='Enter'&&e.target.matches('.row input')){e.preventDefault();const r=e.target.closest('.row');e.target.blur();mark(r,'done',cur)}
