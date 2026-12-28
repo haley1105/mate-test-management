@@ -460,8 +460,11 @@ table.mx{width:auto;min-width:0}
 /* ===== 컴퓨터 화면 정리 (시안 반영) ===== */
 /* DAILY 학생별: 학생을 두 줄(세로 단)로 */
 #list:not(.bylist){display:block;column-count:2;column-gap:36px}
-#list:not(.bylist) .sgrp{break-inside:avoid;grid-template-columns:84px minmax(0,1fr);padding:6px 0}
-#list:not(.bylist) .rws{display:flex;flex-direction:column;gap:2px}
+#list:not(.bylist) .sgrp{break-inside:avoid;grid-template-columns:84px minmax(0,1fr);padding:0}
+#list:not(.bylist) .rws{display:flex;flex-direction:column;gap:0}
+/* 기록 후 생기는 왼쪽 색 선이 줄 위아래 끝까지 닿도록: 줄 자체에 여백을 줌 */
+#list:not(.bylist) .rws .row{min-height:52px;box-sizing:border-box;padding-top:6px;padding-bottom:6px}
+#list:not(.bylist) .rws .row+.row{min-height:46px}
 #list:not(.bylist) .rws .row,#list:not(.bylist) .rws .row:nth-child(odd),#list:not(.bylist) .rws .row:nth-child(n+3){border-right:0;border-top:0}
 #list:not(.bylist) .rws .row:only-child{grid-column:auto}
 .sgrp.allabs{opacity:.6}
