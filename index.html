@@ -449,6 +449,11 @@ table.mx{width:auto;min-width:0}
 /* 지난번 결석 표시: 입력칸 바로 왼쪽 고정 자리 (모든 줄에 같은 자리라 칸이 움직이지 않음) */
 .pab{display:inline-block;width:30px;flex:none;font-size:12px;font-weight:700;color:#c4382f;text-align:center;white-space:nowrap}
 .row.isbk>.unit{display:flex;align-items:center;gap:3px}
+/* 학생별 자세히: 진도 기록표와 같은 모양 */
+.absx{color:#b8352c;font-weight:700}
+.card tr.abs td{background:#fbefee}
+.card .bar{height:8px}.card .bar i{background:#1a1a1a}
+.sbar{background:#1a1a1a!important}
 .holnote{margin:2px 0 10px;font-size:15px;font-weight:700}
 .evh{font-size:15px;margin:10px 0 4px}.g-ev{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-top:10px}
 @media(max-width:700px){.g-ev{grid-template-columns:1fr}}
@@ -715,7 +720,7 @@ function vHistory(){
    ${ss.map(s=>{const pids=new Set(s.plans.map(p=>p.id));const mine=recs.filter(r=>pids.has(r.pid)||(r.dt&&owner[r.pid].s===s));
      const wt=mine.filter(r=>r.status!=='absent'&&r.total!=null);
      const T=wt.reduce((a,r)=>a+r.total,0),W=wt.reduce((a,r)=>a+(r.wrong||0),0),rt=pctOf(T,W);
-     return `<tr><th class="nm" scope="row"><button class="link nmb" data-a="hist" data-sid="${esc(s.id)}">${esc(s.name)}</button>${meta(s)?`<small>${esc(meta(s))}</small>`:''}${(()=>{const bks=[...new Set(s.plans.filter(p=>!p.done||mine.some(r=>r.pid===p.id)).map(p=>p.book.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));return bks.length?`<small class="bks">${esc(bks.join(', '))}</small>`:''})()}</th>
+     return `<tr><th class="nm" scope="row"><button class="link nmb" data-a="hist" data-sid="${esc(s.id)}">${esc(s.name)}</button>${meta(s)?`<small>${esc(meta(s))}</small>`:''}${(()=>{const bks=[...new Set(s.plans.filter(p=>!p.done||mine.some(r=>r.pid===p.id)).map(p=>p.book.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));return bks.map(b=>`<small class="bks">${esc(b)}</small>`).join('')})()}</th>
      ${dates.map(d=>{const day=mine.filter(r=>r.date===d).sort((x,y)=>byBook(owner[x.pid].p,owner[y.pid].p));const many=new Set(mine.filter(r=>!r.dt).map(r=>r.pid)).size>1;return `<td class="${day.length&&day.every(r=>r.status==='absent')?'abs':''}">${day.map(r=>`<div class="cell">${r.dt||!many?'':`<span class="tag ${tg(owner[r.pid].p)} mini-t" title="${esc(owner[r.pid].p.book)}">${kind(owner[r.pid].p)}</span>`}<span class="un">${r.retest?'<span class="tag dtt mini-t">재시</span>':''}${r.dt?`<span class="tag dtt mini-t">일일</span>${esc(r.range||'')}`:isBook(owner[r.pid].p)?'':esc(fmtU(owner[r.pid].p,r.unit))}</span>${cellOf(r,owner[r.pid].p)}</div>`).join('')}</td>`}).join('')}
      ${dates.length?'':'<td class="none"></td>'}<td class="tot${rt!=null&&rt<90?' low':''}">${rt==null?'—':`<b>${rt}%</b><span class="rate">-${W}/${T}</span>`}</td></tr>`}).join('')}</tbody></table></div>`;
 
@@ -742,9 +747,9 @@ function vHistory(){
     <div class="stats">${isBook(p)?`<div><b>${took.length}</b>기록 O</div><div><b>${rs.length-took.length}</b>결석 X</div>`:`<div><b>${took.length}</b>응시</div><div><b>${rs.length-took.length}</b>결석</div><div><b>-${W}/${T}</b>틀린 수 / 총 개수</div><div><b>${rate==null?'—':rate+'%'}</b>정답률</div>`}${p.done?'':`<div><b>${esc(fmtU(p,unitAt(p,nextDate(p,today())||today())))}</b>다음 범위</div>`}</div>
     ${!p.done&&pr.pct!=null?`<div class="bar"><i style="width:${pr.pct}%"></i></div><div class="book">${pr.lap>1?pr.lap+'회독 · ':''}${pr.pct}% 완료</div>`:''}
     ${rs.length?`<div class="scroll"><table><thead><tr><th>날짜</th><th>범위</th><th>결과</th><th>정답률</th><th></th></tr></thead><tbody>
-    ${rs.map(r=>{const ok=r.total!=null?pctOf(r.total,r.wrong||0):null;
-      return `<tr><td>${esc(short(r.date))}</td><td>${isBook(p)?(r.page?esc(pgShow(r.page)):'—'):esc(fmtU(p,r.unit))}</td>
-      <td>${isBook(p)?(r.status==='absent'?'<b class="ox x">X</b>':'<b class="ox">O</b>'):r.status==='absent'?'<span class="chip absent">결석</span>':r.total!=null?`<b>-${esc(r.wrong||0)}/${esc(r.total)}</b>`:r.score!=null?esc(r.score)+'점':''}</td>
+    ${rs.map(r=>{const ok=r.status!=='absent'&&r.total!=null?pctOf(r.total,r.wrong||0):null;
+      return `<tr class="${r.status==='absent'?'abs':''}"><td>${esc(short(r.date))}</td><td>${isBook(p)?(r.page?esc(pgShow(r.page)):'—'):esc(fmtU(p,r.unit))}</td>
+      <td>${isBook(p)?(r.status==='absent'?'<b class="ox x">X</b>':'<b class="ox">O</b>'):r.status==='absent'?'<b class="absx">결석</b>':r.total!=null?`<b>-${esc(r.wrong||0)}/${esc(r.total)}</b>`:r.score!=null?esc(r.score)+'점':''}</td>
       <td>${ok!=null?`<span class="sbar" style="width:${Math.round(ok*.6)}px"></span>${ok}%`:''}</td>
       <td><button class="link" data-a="delrec" data-id="${esc(r.id)}">삭제</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="memo">아직 기록이 없어요</div>'}</div>`;
   }
@@ -753,7 +758,7 @@ function vHistory(){
     h+=`<div class="card${histBook==='dt'?'':' hid'}" style="margin-bottom:16px"><h3><span class="tag dtt">일일</span><span>일일테스트</span></h3>
     <div class="stats"><div><b>${wt.length}</b>응시</div><div><b>${drs.length-wt.length}</b>결석</div><div><b>-${W}/${T}</b>틀린 수 / 총 개수</div><div><b>${rate==null?'—':rate+'%'}</b>정답률</div></div>
     <div class="scroll"><table><thead><tr><th>날짜</th><th>책 · 범위</th><th>결과</th><th>정답률</th><th></th></tr></thead><tbody>
-    ${drs.map(r=>{const ok=r.status!=='absent'&&r.total!=null?pctOf(r.total,r.wrong||0):null;return `<tr><td>${esc(short(r.date))}</td><td>${esc(r.book||'')} ${esc(r.range||'')}</td><td>${r.status==='absent'?'<span class="chip absent">결석</span>':r.total!=null?`<b>-${esc(r.wrong||0)}/${esc(r.total)}</b>`:''}</td><td>${ok!=null?`<span class="sbar" style="width:${Math.round(ok*.6)}px"></span>${ok}%`:''}</td><td><button class="link" data-a="delrec" data-id="${esc(r.id)}">삭제</button></td></tr>`}).join('')}</tbody></table></div></div>`}}
+    ${drs.map(r=>{const ok=r.status!=='absent'&&r.total!=null?pctOf(r.total,r.wrong||0):null;return `<tr class="${r.status==='absent'?'abs':''}"><td>${esc(short(r.date))}</td><td>${esc(r.book||'')} ${esc(r.range||'')}</td><td>${r.status==='absent'?'<b class="absx">결석</b>':r.total!=null?`<b>-${esc(r.wrong||0)}/${esc(r.total)}</b>`:''}</td><td>${ok!=null?`<span class="sbar" style="width:${Math.round(ok*.6)}px"></span>${ok}%`:''}</td><td><button class="link" data-a="delrec" data-id="${esc(r.id)}">삭제</button></td></tr>`}).join('')}</tbody></table></div></div>`}}
   h+=`<button class="primary" data-a="pdf" data-sid="${esc(s.id)}">${esc(s.name)} 학생 기록 PDF 받기</button>`;
   return h;
 }
